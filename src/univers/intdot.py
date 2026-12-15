@@ -3,6 +3,7 @@
 # Visit https://aboutcode.org and https://github.com/aboutcode-org/univers for support and download.
 
 import re
+from itertools import zip_longest
 
 
 class IntdotVersion:
@@ -67,44 +68,11 @@ class IntdotVersion:
         if self.original == other.original:
             return 0
 
-        lhlabels = self.extract_numeric_labels(self.original)
-        rhlabels = self.extract_numeric_labels(other.original)
-
-        if lhlabels == rhlabels:
-            return 0
-
-        lhsize = len(lhlabels)
-        rhsize = len(rhlabels)
-
-        if lhsize > rhsize:
-            limit = lhsize
-        else:
-            limit = rhsize
-
-        limit -= 1
-
-        i = 0
-
-        while i <= limit:
-            try:
-                lhs = lhlabels[i]
-            except IndexError:
-                lhs = 0
-
-            try:
-                rhs = rhlabels[i]
-            except IndexError:
-                rhs = 0
-
-            i += 1
-
-            if lhs == rhs:
-                continue
-
-            if int(lhs) > int(rhs):
-                return 1
-            if int(lhs) < int(rhs):
-                return -1
+        left = self.extract_numeric_labels(self.original).split(".")
+        right = self.extract_numeric_labels(other.original).split(".")
+        for lhs, rhs in zip_longest(map(int, left), map(int, right), fillvalue=0):
+            if lhs != rhs:
+                return 1 if lhs > rhs else -1
         return 0
 
 
